@@ -1,5 +1,6 @@
 const pool = require('../config/db')
 const SSLCommerzPayment = require('sslcommerz-lts');
+const { FRONTEND_URL } = require('../config/frontend');
 const { generateTransactionId, generateBookingId, generatePaymentId } = require('./createIDs');
 
 const store_id = process.env.GOCAR_SSLCOMMERZ_STORE_ID
@@ -70,7 +71,7 @@ const paymentSuccess = async (req, res) => {
      const data = {
           tran_id: tran_id,
      }
-     const url = `https://dz3uon99ksdwo.cloudfront.net/payment/successful/${tran_id}`
+     const url = `${FRONTEND_URL}/payment/successful/${tran_id}`
 
      const sslcz = new SSLCommerzPayment(store_id, store_passwd, is_live)
      sslcz.transactionQueryByTransactionId(data).then(async (apiResponse) => {
@@ -126,7 +127,7 @@ const getPaymentInfo = async (req, res) => {
 
 const paymentFail = async (req, res) => {
      const tran_id = req.params.tran_id;
-     const url = `https://dz3uon99ksdwo.cloudfront.net/payment/failed`
+     const url = `${FRONTEND_URL}/payment/failed`
 
      res.redirect(url)
 }

@@ -310,15 +310,27 @@ const bulkUpdateDamageStatus = async (req, res) => {
 
 const recordDamageCharge = async (req, res) => {
     const { damageId } = req.params;
-    const { booking_id, amount, method_type, trx_id, payment_for, notes, also_resolve } = req.body;
+    const { amount, method_type, trx_id, payment_for, notes, also_resolve } = req.body;
+    const chargeAmount = Number(amount);
+    if (!Number.isFinite(chargeAmount) || chargeAmount <= 0) {
+        return res.status(400).json({ message: 'amount must be a positive number.' });
+    }
     const paymentId = `PAY-${generateBookingId()}`;
     const client = await pool.connect();
     try {
+        // Charge the booking the damage report belongs to, never a client-supplied booking
+        const dmg = await client.query('SELECT booking_id FROM damage_reports WHERE damage_id = $1', [damageId]);
+        if (dmg.rowCount === 0) return res.status(404).json({ message: 'Damage report not found.' });
+        const booking_id = dmg.rows[0].booking_id;
+        if (req.body.booking_id && req.body.booking_id !== booking_id) {
+            return res.status(400).json({ message: 'booking_id does not match this damage report.' });
+        }
+
         await client.query('BEGIN');
         await client.query(
             `INSERT INTO payment_info (payment_id, booking_id, date, amount, method_type, trx_id, payment_for)
              VALUES ($1, $2, now(), $3, $4, $5, $6)`,
-            [paymentId, booking_id, amount, method_type, trx_id || null, payment_for || 'Damage charge']
+            [paymentId, booking_id, chargeAmount, method_type, trx_id || null, payment_for || 'Damage charge']
         );
         if (also_resolve) {
             await client.query(

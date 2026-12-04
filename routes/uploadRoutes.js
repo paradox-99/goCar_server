@@ -1,12 +1,9 @@
 const express = require('express');
 const Router = express.Router();
 const { verifyToken } = require('../config/jwt');
-const { getPresignedUrls, uploadFile } = require('../controllers/uploadController');
+const { uploadFile } = require('../controllers/uploadController');
 
-// Authenticated users request presigned PUT URLs (kept for reference)
-Router.post('/presign', verifyToken, getPresignedUrls);
-
-// Server-proxied upload: browser sends raw binary → server signs & PUTs to S3
+// Server-proxied upload: browser sends raw binary → server uploads it to ImgBB
 // express.raw() parses the request body as a Buffer regardless of Content-Type
 Router.post(
     '/upload',

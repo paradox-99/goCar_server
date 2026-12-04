@@ -78,4 +78,4 @@ const verifyAgency = verifyRole(['agency']);
 const verifyDriver = verifyRole(['driver']);
 const verifyAdmin = verifyRole(['admin']);
 
-module.exports = { generateToken, verifyToken, verifyUser, verifyAgency, verifyDriver, verifyAdmin };
+module.exports = { generateToken, verifyToken, verifyRole, verifyUser, verifyAgency, verifyDriver, verifyAdmin };

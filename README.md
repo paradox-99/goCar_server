@@ -39,9 +39,9 @@ Backend API for **GoCar** — a vehicle rental platform for Bangladesh supportin
 | Runtime | Node.js |
 | Framework | Express 4.21 |
 | Database | PostgreSQL (via `pg` pool) |
-| Authentication | JWT (15-day cookie tokens) |
+| Authentication | Firebase Auth ID token → verified with `firebase-admin` → JWT (15-day httpOnly cookie) |
 | Password Hashing | bcryptjs |
-| File Storage | AWS S3 (SigV4 presigned URLs) |
+| File Storage | ImgBB (server-side upload proxy) |
 | Payment Gateway | SSLCommerz |
 | Email | Mailjet |
 | Rate Limiting | express-rate-limit (100 req / 15 min) |
@@ -57,8 +57,10 @@ goCar_server/
 ├── goCar_Schema.sql          # Full PostgreSQL schema
 ├── config/
 │   ├── db.js                 # PostgreSQL connection pool
+│   ├── firebaseAdmin.js      # Verifies Firebase ID tokens at login
 │   ├── jwt.js                # Token generation & role-based auth middleware
-│   └── s3.js                 # AWS S3 presigned URL & upload helpers
+│   ├── frontend.js           # FRONTEND_URL used for payment redirects & email links
+│   └── imgbb.js              # ImgBB image upload helper
 ├── routes/                   # One file per resource domain
 ├── controllers/              # Request handlers (one per domain/role)
 ├── services/                 # Database operations & business logic
@@ -179,7 +181,7 @@ All routes are mounted under `/api`. Protected routes require a valid JWT cookie
 
 | Method | Path | Auth | Description |
 |---|---|---|---|
-| POST | `/jwt` | — | Login — validates credentials and sets JWT cookie |
+| POST | `/jwt` | Firebase ID token | Login — body `{ idToken }` from Firebase `user.getIdToken()`. The token is verified with `firebase-admin`; the email must be verified (otherwise `403` with `code: "EMAIL_NOT_VERIFIED"`); the account is looked up by the token's email and a JWT cookie is set |
 | POST | `/logout` | — | Clears the JWT cookie |
 
 ---
@@ -401,13 +403,13 @@ All routes are mounted under `/api`. Protected routes require a valid JWT cookie
 |---|---|---|---|
 | POST | `/pickup` | Agency | Report vehicle pickup condition |
 | POST | `/return` | Agency | Report vehicle return condition |
-| POST | `/damage` | Agency | Report vehicle damage |
-| POST | `/user-damage` | User | User-submitted damage report |
-| GET | `/user-reports/:userId` | User | Get user's damage reports |
-| GET | `/agency-reports/:agencyId` | Agency | Get agency's damage reports |
-| PATCH | `/damage-status/:damageId` | Agency | Update damage report status |
+| POST | `/damage` | Driver / Agency / Admin | Report vehicle damage. Caller must be the booking's assigned driver or the vehicle's agency owner; reporter is taken from the token |
+| POST | `/user-damage` | User | Customer report for their own running booking (user taken from the token) |
+| GET | `/user-reports/:userId` | Self / Admin | Get the caller's own damage reports |
+| GET | `/agency-reports/:agencyId` | Agency owner / Admin | Get agency's damage reports |
+| PATCH | `/damage-status/:damageId` | Agency owner / Admin | Update damage report status |
 
-`/api/agencyDamage`
+`/api/agencyDamage` — every route checks that the `:agencyId` or damage report belongs to the logged-in agency owner.
 
 | Method | Path | Auth | Description |
 |---|---|---|---|
@@ -428,8 +430,7 @@ All routes are mounted under `/api`. Protected routes require a valid JWT cookie
 
 | Method | Path | Auth | Description |
 |---|---|---|---|
-| POST | `/presign` | — | Get a presigned S3 PUT URL for direct browser upload |
-| POST | `/upload` | — | Upload a file via the server to S3 |
+| POST | `/upload` | Authenticated | Upload an image (raw body, `Content-Type` image/*, optional `X-File-Name` / `X-Folder` headers) via the server to ImgBB. Returns `{ fileUrl }` |
 
 ---
 

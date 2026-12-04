@@ -22,19 +22,20 @@ const adminVerificationRoutes = require('./routes/adminVerificationRoutes');
 const adminAnalyticsRoutes = require('./routes/adminAnalyticsRoutes');
 const adminSettingsRoutes = require('./routes/adminSettingsRoutes');
 
+const { FRONTEND_URL } = require('./config/frontend');
+
 // Error handling middleware
 const { errorHandler, notFoundHandler } = require('./middleware/errorHandler');
 
 const app = express();
 
 app.use(cors({
-    origin: [
+    origin: [...new Set([
         'http://localhost:5173',
-        'https://main.d5fszuwnu2de5.amplifyapp.com',
-        'http://gocarfrontend-225989346982-ap-south-1-an.s3-website.ap-south-1.amazonaws.com',
-        'https://dz3uon99ksdwo.cloudfront.net',
-        'https://gocar-99.web.app'
-    ],
+        'https://gocar-99.web.app',
+        'https://gocar-99.firebaseapp.com',
+        FRONTEND_URL,
+    ])],
     credentials: true
 }));
 
