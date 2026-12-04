@@ -252,6 +252,7 @@ All routes are mounted under `/api`. Protected routes require a valid JWT cookie
 
 | Method | Path | Auth | Description |
 |---|---|---|---|
+| POST | `/createAgency` | Firebase ID token | Agency sign-up: body `{ idToken, owner, agency }`. Creates the owner (role `agency`) and an inactive, unverified agency in one transaction; the email comes from the verified token |
 | GET | `/getAllAgency` | — | List all agencies |
 | GET | `/getAgencyDetails/:id` | — | Get agency profile |
 | GET | `/getAgencyOwner/:id` | — | Get agency owner info |

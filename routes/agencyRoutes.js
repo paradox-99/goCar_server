@@ -27,6 +27,10 @@ const {
     getAgencyDriverSummary
 } = require('../controllers/agencyReviewController');
 const { verifyToken, verifyAdmin, verifyAgency } = require('../config/jwt');
+const { createAgency } = require('../controllers/agencySignupController');
+
+// Agency sign-up (proves email ownership with a Firebase ID token in the body)
+Router.post('/createAgency', createAgency);
 
 Router.get('/getAllAgency', getAllAgency);
 Router.get('/admin-stats', verifyToken, verifyAdmin, getAdminStats);
