@@ -70,9 +70,6 @@ const createAgency = async (req, res) => {
      let email;
      try {
           const decoded = await verifyFirebaseIdToken(idToken);
-          if (decoded.email_verified !== true) {
-               return res.status(403).json({ code: 'EMAIL_NOT_VERIFIED', message: 'Please verify your email address first.' });
-          }
           email = str(decoded.email).toLowerCase();
      } catch (error) {
           if (/FIREBASE_PROJECT_ID/.test(error.message)) {

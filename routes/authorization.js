@@ -18,12 +18,12 @@ Router.post("/jwt", async (req, res) => {
         return res.status(401).json({ message: 'Firebase ID token is required.' });
     }
 
+    // Email verification is intentionally not required (portfolio project:
+    // visitors should be able to sign in right after signing up).
     let email;
-    let emailVerified;
     try {
         const decoded = await verifyFirebaseIdToken(idToken);
         email = decoded.email;
-        emailVerified = decoded.email_verified === true;
     } catch (error) {
         if (/FIREBASE_PROJECT_ID/.test(error.message)) {
             console.error('authorization/jwt:', error.message);
@@ -33,12 +33,6 @@ Router.post("/jwt", async (req, res) => {
     }
     if (!email) {
         return res.status(401).json({ message: 'This sign-in has no email address.' });
-    }
-    if (!emailVerified) {
-        return res.status(403).json({
-            code: 'EMAIL_NOT_VERIFIED',
-            message: 'Please verify your email address before signing in.',
-        });
     }
 
     // Customers/agencies/admins (users) take precedence over drivers
