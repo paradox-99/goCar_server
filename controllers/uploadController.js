@@ -20,7 +20,9 @@ const sanitize = (str) => String(str).replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/
 const uploadFile = async (req, res) => {
     try {
         const contentType = (req.headers['content-type'] || '').split(';')[0].trim();
-        const fileName    = req.headers['x-file-name'] || 'upload';
+        // The browser sends the name URI-encoded (headers must be ASCII)
+        let fileName = req.headers['x-file-name'] || 'upload';
+        try { fileName = decodeURIComponent(fileName); } catch { /* keep as sent */ }
         const folder      = req.headers['x-folder']    || 'uploads';
 
         if (!ALLOWED_MIME_TYPES.has(contentType)) {
